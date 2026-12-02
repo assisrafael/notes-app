@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte';
   import { renderMarkdown } from '../markdown';
   import { update } from '../stores/notes';
+  import FolderSelect from './FolderSelect.svelte';
   import TagEditor from './TagEditor.svelte';
 
   /** Milliseconds to wait after the last keystroke before saving. */
@@ -13,10 +14,12 @@
     initialBody: string;
     /** Current tags of the note; owned by the store, edited through TagEditor. */
     tags: readonly string[];
+    /** Folder the note lives in (`null` = root); owned by the store. */
+    folderId: string | null;
   }
 
   // The initial values are read once: this component owns the text while it is mounted.
-  const { id, initialTitle, initialBody, tags }: Props = $props();
+  const { id, initialTitle, initialBody, tags, folderId }: Props = $props();
 
   /* svelte-ignore state_referenced_locally */
   let title = $state(initialTitle);
@@ -55,6 +58,7 @@
       bind:value={title}
       oninput={scheduleSave}
     />
+    <FolderSelect {id} {folderId} />
     <TagEditor {id} {tags} />
     <textarea
       class="body"
