@@ -213,7 +213,7 @@
   }
 
   .all.selected {
-    background: #e3eefc;
+    background: var(--color-selected);
   }
 
   [role='tree'] :global(ul) {
@@ -248,6 +248,6 @@
 
   .error {
     margin: 0;
-    color: #b00020;
+    color: var(--color-danger);
   }
 </style>

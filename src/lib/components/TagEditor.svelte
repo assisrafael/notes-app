@@ -71,7 +71,7 @@
     gap: 0.25rem;
     padding: 0.1rem 0.5rem;
     border-radius: 1rem;
-    background: #eee;
+    background: var(--color-border);
   }
 
   .chip button {

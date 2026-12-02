@@ -90,9 +90,7 @@
 
   .title,
   .body {
-    font: inherit;
     padding: 0.4rem;
-    border: 1px solid #ccc;
   }
 
   .title {
@@ -104,7 +102,13 @@
     flex: 1;
     min-height: 15rem;
     resize: none;
-    font-family: monospace;
+    font-family: var(--font-mono);
+  }
+
+  @media (max-width: 40rem) {
+    .note-editor {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .preview {

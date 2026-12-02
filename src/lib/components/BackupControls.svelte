@@ -76,6 +76,6 @@
   }
 
   .error {
-    color: #b00020;
+    color: var(--color-danger);
   }
 </style>
