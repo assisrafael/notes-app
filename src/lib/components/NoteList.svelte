@@ -1,0 +1,84 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { load, notes, select, selectedId } from '../stores/notes';
+
+  const SNIPPET_LENGTH = 80;
+
+  /** One-line plain-text preview of a markdown body. */
+  function snippet(body: string): string {
+    const flat = body.replace(/\s+/g, ' ').trim();
+    return flat.length > SNIPPET_LENGTH ? `${flat.slice(0, SNIPPET_LENGTH).trimEnd()}…` : flat;
+  }
+
+  const formatDate = (ts: number) => new Date(ts).toLocaleDateString();
+
+  onMount(() => {
+    void load();
+  });
+</script>
+
+<ul class="notes" aria-label="Notes">
+  {#each $notes as note (note.id)}
+    <li>
+      <button
+        type="button"
+        class="item"
+        class:selected={note.id === $selectedId}
+        aria-current={note.id === $selectedId ? 'true' : undefined}
+        onclick={() => select(note.id)}
+      >
+        <span class="title">{note.title.trim() || 'Untitled'}</span>
+        <span class="snippet">{snippet(note.body)}</span>
+        <time class="date" datetime={new Date(note.updatedAt).toISOString()}>
+          {formatDate(note.updatedAt)}
+        </time>
+      </button>
+    </li>
+  {/each}
+</ul>
+
+<style>
+  .notes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    width: 100%;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    border-bottom: 1px solid #eee;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .item:hover {
+    background: #f5f5f5;
+  }
+
+  .item.selected {
+    background: #e3eefc;
+  }
+
+  .title {
+    font-weight: 600;
+  }
+
+  .snippet,
+  .date {
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  .snippet {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
