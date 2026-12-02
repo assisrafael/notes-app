@@ -43,20 +43,6 @@ export const tagCounts: Readable<TagCount[]> = derived(notesWritable, ($notes) =
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 });
 
-/**
- * Notes shown in the list: all notes, or only those directly in the selected folder,
- * and, if a tag is selected, only those that carry it. Both filters combine (AND).
- */
-export const visibleNotes: Readable<Note[]> = derived(
-  [notesWritable, selectedFolderIdWritable, selectedTagWritable],
-  ([$notes, $folder, $tag]) =>
-    $notes.filter(
-      (n) =>
-        ($folder === null || n.folderId === $folder) &&
-        ($tag === null || n.tags.some((t) => normalizeTag(t) === $tag)),
-    ),
-);
-
 const byUpdatedDesc = (a: Note, b: Note) => b.updatedAt - a.updatedAt;
 
 /** Loads all notes from storage, replacing the list. A selection that no longer exists is cleared. */
@@ -85,6 +71,21 @@ export const searchQuery = writable('');
 /** Ranked results for `searchQuery`; recomputed when the query or the notes change. */
 export const searchResults: Readable<Note[]> = derived([searchQuery, notesWritable], ([$query]) =>
   search($query),
+);
+
+/**
+ * Notes shown in the list: all notes (most recently updated first) or, while the search query
+ * is not blank, the search results (best match first). Either way only notes directly in the
+ * selected folder and, if a tag is selected, carrying that tag are kept (all filters combine, AND).
+ */
+export const visibleNotes: Readable<Note[]> = derived(
+  [notesWritable, searchQuery, searchResults, selectedFolderIdWritable, selectedTagWritable],
+  ([$notes, $query, $results, $folder, $tag]) =>
+    ($query.trim() ? $results : $notes).filter(
+      (n) =>
+        ($folder === null || n.folderId === $folder) &&
+        ($tag === null || n.tags.some((t) => normalizeTag(t) === $tag)),
+    ),
 );
 
 /** Filters the note list by folder (`null` = all notes). */
