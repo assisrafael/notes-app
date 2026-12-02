@@ -7,7 +7,11 @@ import {
   load,
   notes,
   remove,
+  rebuildIndex,
   reset,
+  search,
+  searchQuery,
+  searchResults,
   select,
   selectedId,
   selectedNote,
@@ -116,5 +120,45 @@ describe('remove', () => {
 
   it('returns false for a missing id', async () => {
     expect(await remove('missing')).toBe(false);
+  });
+});
+
+describe('search sync', () => {
+  const ids = (q: string) => search(q).map((n) => n.id);
+
+  it('indexes stored notes on load', async () => {
+    const a = await createNote({ title: 'Pineapple' });
+    await load();
+    expect(ids('pineapple')).toEqual([a.id]);
+  });
+
+  it('follows create, update and remove', async () => {
+    const a = await create({ title: 'Alpha' });
+    expect(ids('alpha')).toEqual([a.id]);
+
+    await update(a.id, { title: 'Beta' });
+    expect(ids('alpha')).toEqual([]);
+    expect(ids('beta')).toEqual([a.id]);
+
+    await remove(a.id);
+    expect(ids('beta')).toEqual([]);
+  });
+
+  it('rebuilds from storage after external changes', async () => {
+    await create({ title: 'Alpha' });
+    const imported = await createNote({ title: 'Imported' });
+    expect(ids('imported')).toEqual([]);
+    await rebuildIndex();
+    expect(ids('imported')).toEqual([imported.id]);
+    expect(ids('alpha')).toHaveLength(1);
+  });
+
+  it('exposes ranked results through a store', async () => {
+    const body = await create({ title: 'Groceries', body: 'buy pineapple' });
+    const title = await create({ title: 'Pineapple' });
+    searchQuery.set('pineapple');
+    expect(get(searchResults).map((n) => n.id)).toEqual([title.id, body.id]);
+    await remove(title.id);
+    expect(get(searchResults).map((n) => n.id)).toEqual([body.id]);
   });
 });
