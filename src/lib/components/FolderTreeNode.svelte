@@ -56,7 +56,7 @@
   }
 
   .row.selected {
-    background: #e3eefc;
+    background: var(--color-selected);
   }
 
   .toggle {

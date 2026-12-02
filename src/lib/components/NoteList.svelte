@@ -44,7 +44,7 @@
   .empty {
     margin: 0;
     padding: 0.5rem 1rem;
-    color: #666;
+    color: var(--color-muted);
   }
 
   .notes {
@@ -60,7 +60,7 @@
     width: 100%;
     padding: 0.5rem 0.25rem;
     border: 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--color-border);
     background: none;
     font: inherit;
     text-align: left;
@@ -68,11 +68,11 @@
   }
 
   .item:hover {
-    background: #f5f5f5;
+    background: var(--color-hover);
   }
 
   .item.selected {
-    background: #e3eefc;
+    background: var(--color-selected);
   }
 
   .title {
@@ -82,7 +82,7 @@
   .snippet,
   .date {
     font-size: 0.85rem;
-    color: #666;
+    color: var(--color-muted);
   }
 
   .snippet {

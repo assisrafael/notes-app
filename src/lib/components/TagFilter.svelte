@@ -57,13 +57,13 @@
   }
 
   li button.selected {
-    background: #e3eefc;
+    background: var(--color-selected);
     font-weight: 600;
   }
 
   .empty {
     margin: 0;
-    color: #666;
+    color: var(--color-muted);
   }
 
   .clear {

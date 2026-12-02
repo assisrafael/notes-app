@@ -34,7 +34,7 @@
 <style>
   .app {
     display: grid;
-    grid-template-columns: 15rem 20rem 1fr;
+    grid-template-columns: 15rem 20rem minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas:
       'toolbar toolbar toolbar'
@@ -44,37 +44,76 @@
 
   .toolbar {
     grid-area: toolbar;
-    border-bottom: 1px solid #ccc;
-  }
-
-  .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
   }
 
   .toolbar h1 {
     margin: 0;
-    padding: 0.5rem 1rem;
     font-size: 1.25rem;
   }
 
   .sidebar {
     grid-area: sidebar;
-    border-right: 1px solid #ccc;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-surface);
   }
 
   .note-list {
     grid-area: note-list;
-    border-right: 1px solid #ccc;
+    border-right: 1px solid var(--color-border);
     overflow-y: auto;
   }
 
   .editor {
     grid-area: editor;
+    min-width: 0;
   }
 
   .sidebar,
   .editor {
-    padding: 0 1rem;
+    padding: 0 var(--space-3);
+  }
+
+  /* Medium: sidebar and list stay side by side, the editor drops below. */
+  @media (max-width: 64rem) {
+    .app {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      grid-template-areas:
+        'toolbar toolbar'
+        'sidebar note-list'
+        'editor editor';
+    }
+
+    .editor {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+
+  /* Narrow: everything stacks in one column. */
+  @media (max-width: 40rem) {
+    .app {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'toolbar'
+        'sidebar'
+        'note-list'
+        'editor';
+    }
+
+    .sidebar,
+    .note-list {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .note-list {
+      max-height: 14rem;
+    }
   }
 </style>
