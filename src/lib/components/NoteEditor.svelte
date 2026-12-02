@@ -10,6 +10,7 @@
       id={$selectedNote.id}
       initialTitle={$selectedNote.title}
       initialBody={$selectedNote.body}
+      tags={$selectedNote.tags}
     />
   {/key}
 {:else}
