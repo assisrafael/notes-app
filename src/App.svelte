@@ -1,3 +1,7 @@
+<script lang="ts">
+  import NoteList from './lib/components/NoteList.svelte';
+</script>
+
 <!--
   App shell. Each area below is a placeholder slot: a later task adds its own
   component in its own file and mounts it here, replacing the placeholder.
@@ -12,8 +16,7 @@
     <p>Sidebar: folder tree and tag filter</p>
   </aside>
   <section class="note-list" data-area="note-list" aria-label="Note list">
-    <!-- SLOT: note list -->
-    <p>Note list</p>
+    <NoteList />
   </section>
   <main class="editor" data-area="editor" aria-label="Editor">
     <!-- SLOT: editor -->
@@ -51,6 +54,7 @@
   .note-list {
     grid-area: note-list;
     border-right: 1px solid #ccc;
+    overflow-y: auto;
   }
 
   .editor {
@@ -58,7 +62,6 @@
   }
 
   .sidebar,
-  .note-list,
   .editor {
     padding: 0 1rem;
   }
