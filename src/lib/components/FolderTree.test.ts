@@ -82,4 +82,78 @@ describe('FolderTree', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'All notes' }));
     expect(screen.getByText('at root')).toBeInTheDocument();
   });
+
+  describe('managing', () => {
+    it('renames the selected folder', async () => {
+      await createFolder('Work');
+      render(FolderTree);
+      await fireEvent.click(await screen.findByRole('button', { name: 'Work' }));
+      await fireEvent.input(screen.getByLabelText('Rename folder'), { target: { value: 'Job' } });
+      await fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+      expect(await screen.findByRole('button', { name: 'Job' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Work' })).not.toBeInTheDocument();
+    });
+
+    it('moves a folder under another and back to the root', async () => {
+      const work = await createFolder('Work');
+      await createFolder('Home');
+      render(FolderTree);
+      await fireEvent.click(await screen.findByRole('button', { name: 'Home' }));
+      await fireEvent.change(screen.getByLabelText('Move to'), { target: { value: work.id } });
+      await fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+      expect(await screen.findByRole('button', { name: 'Collapse Work' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
+
+      await fireEvent.change(screen.getByLabelText('Move to'), { target: { value: '' } });
+      await fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Collapse Work' })).not.toBeInTheDocument(),
+      );
+      expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
+    });
+
+    it('rejects a move into a descendant with an error', async () => {
+      const work = await createFolder('Work');
+      const projects = await createFolder('Projects', work.id);
+      render(FolderTree);
+      await fireEvent.click(await screen.findByRole('button', { name: 'Work' }));
+      await fireEvent.change(screen.getByLabelText('Move to'), {
+        target: { value: projects.id },
+      });
+      await fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(/descendant/);
+      // Nothing changed.
+      expect(screen.getByRole('button', { name: 'Expand Work' })).toBeInTheDocument();
+    });
+
+    it('deletes after confirmation, moving notes to the root', async () => {
+      const work = await createFolder('Work');
+      const projects = await createFolder('Projects', work.id);
+      await createNote({ title: 'in work', folderId: work.id });
+      await createNote({ title: 'in projects', folderId: projects.id });
+      await load();
+      render(FolderTree);
+      render(NoteList);
+      await fireEvent.click(await screen.findByRole('button', { name: 'Work' }));
+
+      await fireEvent.click(screen.getByRole('button', { name: 'Delete folder' }));
+      const dialog = screen.getByRole('alertdialog');
+      expect(dialog).toHaveTextContent('1 sub-folder');
+      expect(dialog).toHaveTextContent('2 notes will not be deleted: they move to the root');
+
+      // Cancel keeps everything.
+      await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(screen.getByRole('button', { name: 'Work' })).toBeInTheDocument();
+
+      await fireEvent.click(screen.getByRole('button', { name: 'Delete folder' }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Work' })).not.toBeInTheDocument(),
+      );
+      expect(get(selectedFolderId)).toBeNull();
+      expect(screen.getByText('in work')).toBeInTheDocument();
+      expect(screen.getByText('in projects')).toBeInTheDocument();
+      await waitFor(() => expect(get(visibleNotes).every((n) => n.folderId === null)).toBe(true));
+    });
+  });
 });
