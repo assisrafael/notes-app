@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NoteEditor from './lib/components/NoteEditor.svelte';
   import NoteList from './lib/components/NoteList.svelte';
 </script>
 
@@ -19,8 +20,7 @@
     <NoteList />
   </section>
   <main class="editor" data-area="editor" aria-label="Editor">
-    <!-- SLOT: editor -->
-    <p>Editor</p>
+    <NoteEditor />
   </main>
 </div>
 
