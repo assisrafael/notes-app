@@ -8,6 +8,7 @@ let index = new SearchIndex();
 
 const notesWritable = writable<Note[]>([]);
 const selectedIdWritable = writable<string | null>(null);
+const selectedFolderIdWritable = writable<string | null>(null);
 
 /** All notes, most recently updated first. */
 export const notes: Readable<Note[]> = { subscribe: notesWritable.subscribe };
@@ -19,6 +20,17 @@ export const selectedId: Readable<string | null> = { subscribe: selectedIdWritab
 export const selectedNote: Readable<Note | null> = derived(
   [notesWritable, selectedIdWritable],
   ([$notes, $id]) => ($id === null ? null : ($notes.find((n) => n.id === $id) ?? null)),
+);
+
+/** Folder the note list is filtered by, or `null` for "All notes". New notes are created in it. */
+export const selectedFolderId: Readable<string | null> = {
+  subscribe: selectedFolderIdWritable.subscribe,
+};
+
+/** Notes shown in the list: all notes, or only those directly in the selected folder. */
+export const visibleNotes: Readable<Note[]> = derived(
+  [notesWritable, selectedFolderIdWritable],
+  ([$notes, $folder]) => ($folder === null ? $notes : $notes.filter((n) => n.folderId === $folder)),
 );
 
 const byUpdatedDesc = (a: Note, b: Note) => b.updatedAt - a.updatedAt;
@@ -51,9 +63,20 @@ export const searchResults: Readable<Note[]> = derived([searchQuery, notesWritab
   search($query),
 );
 
-/** Creates and persists a note, adds it to the list and selects it. */
+/** Filters the note list by folder (`null` = all notes). */
+export function selectFolder(id: string | null): void {
+  selectedFolderIdWritable.set(id);
+}
+
+/**
+ * Creates and persists a note, adds it to the list and selects it.
+ * Without an explicit `folderId` the note goes into the selected folder.
+ */
 export async function create(input?: NewNote): Promise<Note> {
-  const note = await repo.createNote(input);
+  const note = await repo.createNote({
+    ...input,
+    folderId: input?.folderId ?? get(selectedFolderIdWritable),
+  });
   index.add(note);
   notesWritable.update((list) => [note, ...list].sort(byUpdatedDesc));
   selectedIdWritable.set(note.id);
@@ -91,5 +114,6 @@ export function reset(): void {
   index = new SearchIndex();
   notesWritable.set([]);
   selectedIdWritable.set(null);
+  selectedFolderIdWritable.set(null);
   searchQuery.set('');
 }

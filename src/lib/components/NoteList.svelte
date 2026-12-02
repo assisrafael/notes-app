@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { load, notes, select, selectedId } from '../stores/notes';
+  import { load, select, selectedId, visibleNotes } from '../stores/notes';
 
   const SNIPPET_LENGTH = 80;
 
@@ -18,7 +18,7 @@
 </script>
 
 <ul class="notes" aria-label="Notes">
-  {#each $notes as note (note.id)}
+  {#each $visibleNotes as note (note.id)}
     <li>
       <button
         type="button"
