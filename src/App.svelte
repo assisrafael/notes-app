@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FolderTree from './lib/components/FolderTree.svelte';
   import NoteEditor from './lib/components/NoteEditor.svelte';
   import NoteList from './lib/components/NoteList.svelte';
   import Toolbar from './lib/components/Toolbar.svelte';
@@ -14,8 +15,8 @@
     <Toolbar />
   </header>
   <aside class="sidebar" data-area="sidebar" aria-label="Sidebar">
-    <!-- SLOT: sidebar (folder tree and tag filter) -->
-    <p>Sidebar: folder tree and tag filter</p>
+    <FolderTree />
+    <!-- SLOT: sidebar (tag filter) -->
   </aside>
   <section class="note-list" data-area="note-list" aria-label="Note list">
     <NoteList />
