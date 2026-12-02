@@ -1,5 +1,6 @@
 <script lang="ts">
   import { normalizeTag, normalizeTags } from '../storage/tags';
+  import { guard } from '../stores/errors';
   import { update } from '../stores/notes';
 
   interface Props {
@@ -17,11 +18,11 @@
     const tag = normalizeTag(draft);
     draft = '';
     if (tag === null || current.includes(tag)) return;
-    void update(id, { tags: [...current, tag] });
+    void guard('Could not save tags', update(id, { tags: [...current, tag] }));
   }
 
   function remove(tag: string) {
-    void update(id, { tags: current.filter((t) => t !== tag) });
+    void guard('Could not save tags', update(id, { tags: current.filter((t) => t !== tag) }));
   }
 
   function onkeydown(event: KeyboardEvent) {

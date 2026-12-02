@@ -1,6 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { load, select, selectedId, searchQuery, visibleNotes } from '../stores/notes';
+  import {
+    load,
+    notes,
+    select,
+    selectedFolderId,
+    selectedId,
+    selectedTag,
+    searchQuery,
+    visibleNotes,
+  } from '../stores/notes';
+  import { guard } from '../stores/errors';
 
   const SNIPPET_LENGTH = 80;
 
@@ -13,12 +23,20 @@
   const formatDate = (ts: number) => new Date(ts).toLocaleDateString();
 
   onMount(() => {
-    void load();
+    void guard('Could not load notes', load());
   });
 </script>
 
-{#if $searchQuery.trim() && $visibleNotes.length === 0}
-  <p class="empty">No notes match "{$searchQuery.trim()}"</p>
+{#if $visibleNotes.length === 0}
+  {#if $searchQuery.trim()}
+    <p class="empty">No notes match "{$searchQuery.trim()}"</p>
+  {:else if $selectedTag !== null}
+    <p class="empty">No notes tagged "{$selectedTag}"</p>
+  {:else if $selectedFolderId !== null}
+    <p class="empty">No notes in this folder</p>
+  {:else if $notes.length === 0}
+    <p class="empty">No notes yet. Create one with "New note".</p>
+  {/if}
 {/if}
 <ul class="notes" aria-label="Notes">
   {#each $visibleNotes as note (note.id)}

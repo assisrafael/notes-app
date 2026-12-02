@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { renderMarkdown } from '../markdown';
+  import { guard } from '../stores/errors';
   import { update } from '../stores/notes';
   import FolderSelect from './FolderSelect.svelte';
   import TagEditor from './TagEditor.svelte';
@@ -31,7 +32,7 @@
 
   function save() {
     timer = undefined;
-    void update(id, { title, body });
+    void guard('Could not save note', update(id, { title, body }));
   }
 
   function scheduleSave() {

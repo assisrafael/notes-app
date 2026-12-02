@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { FolderNode } from '../storage/folders';
   import { folderTree } from '../stores/folders';
+  import { guard } from '../stores/errors';
   import { update } from '../stores/notes';
 
   interface Props {
@@ -26,7 +27,7 @@
 
   function onchange(event: Event) {
     const value = (event.currentTarget as HTMLSelectElement).value;
-    void update(id, { folderId: value === '' ? null : value });
+    void guard('Could not move note', update(id, { folderId: value === '' ? null : value }));
   }
 </script>
 
