@@ -1,4 +1,65 @@
-<main>
-  <h1>Notes</h1>
-  <p>A markdown note-taking app. Coming soon.</p>
-</main>
+<!--
+  App shell. Each area below is a placeholder slot: a later task adds its own
+  component in its own file and mounts it here, replacing the placeholder.
+-->
+<div class="app">
+  <header class="toolbar" data-area="toolbar" aria-label="Toolbar">
+    <!-- SLOT: toolbar -->
+    <h1>Notes</h1>
+  </header>
+  <aside class="sidebar" data-area="sidebar" aria-label="Sidebar">
+    <!-- SLOT: sidebar (folder tree and tag filter) -->
+    <p>Sidebar: folder tree and tag filter</p>
+  </aside>
+  <section class="note-list" data-area="note-list" aria-label="Note list">
+    <!-- SLOT: note list -->
+    <p>Note list</p>
+  </section>
+  <main class="editor" data-area="editor" aria-label="Editor">
+    <!-- SLOT: editor -->
+    <p>Editor</p>
+  </main>
+</div>
+
+<style>
+  .app {
+    display: grid;
+    grid-template-columns: 15rem 20rem 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'toolbar toolbar toolbar'
+      'sidebar note-list editor';
+    min-height: 100vh;
+  }
+
+  .toolbar {
+    grid-area: toolbar;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .toolbar h1 {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    font-size: 1.25rem;
+  }
+
+  .sidebar {
+    grid-area: sidebar;
+    border-right: 1px solid #ccc;
+  }
+
+  .note-list {
+    grid-area: note-list;
+    border-right: 1px solid #ccc;
+  }
+
+  .editor {
+    grid-area: editor;
+  }
+
+  .sidebar,
+  .note-list,
+  .editor {
+    padding: 0 1rem;
+  }
+</style>
