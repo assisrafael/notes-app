@@ -2,6 +2,7 @@
   import FolderTree from './lib/components/FolderTree.svelte';
   import NoteEditor from './lib/components/NoteEditor.svelte';
   import NoteList from './lib/components/NoteList.svelte';
+  import SearchBox from './lib/components/SearchBox.svelte';
   import TagFilter from './lib/components/TagFilter.svelte';
   import Toolbar from './lib/components/Toolbar.svelte';
 </script>
@@ -14,6 +15,7 @@
   <header class="toolbar" data-area="toolbar" aria-label="Toolbar">
     <h1>Notes</h1>
     <Toolbar />
+    <SearchBox />
   </header>
   <aside class="sidebar" data-area="sidebar" aria-label="Sidebar">
     <FolderTree />

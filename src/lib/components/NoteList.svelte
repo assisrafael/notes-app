@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { load, select, selectedId, visibleNotes } from '../stores/notes';
+  import { load, select, selectedId, searchQuery, visibleNotes } from '../stores/notes';
 
   const SNIPPET_LENGTH = 80;
 
@@ -17,6 +17,9 @@
   });
 </script>
 
+{#if $searchQuery.trim() && $visibleNotes.length === 0}
+  <p class="empty">No notes match "{$searchQuery.trim()}"</p>
+{/if}
 <ul class="notes" aria-label="Notes">
   {#each $visibleNotes as note (note.id)}
     <li>
@@ -38,6 +41,12 @@
 </ul>
 
 <style>
+  .empty {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    color: #666;
+  }
+
   .notes {
     list-style: none;
     margin: 0;
