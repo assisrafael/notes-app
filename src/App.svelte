@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BackupControls from './lib/components/BackupControls.svelte';
   import FolderTree from './lib/components/FolderTree.svelte';
   import NoteEditor from './lib/components/NoteEditor.svelte';
   import NoteList from './lib/components/NoteList.svelte';
@@ -15,6 +16,7 @@
   <header class="toolbar" data-area="toolbar" aria-label="Toolbar">
     <h1>Notes</h1>
     <Toolbar />
+    <BackupControls />
     <SearchBox />
   </header>
   <aside class="sidebar" data-area="sidebar" aria-label="Sidebar">
