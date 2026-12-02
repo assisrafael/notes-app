@@ -11,6 +11,7 @@
       initialTitle={$selectedNote.title}
       initialBody={$selectedNote.body}
       tags={$selectedNote.tags}
+      folderId={$selectedNote.folderId}
     />
   {/key}
 {:else}
