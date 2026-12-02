@@ -1,6 +1,7 @@
 <script lang="ts">
   import NoteEditor from './lib/components/NoteEditor.svelte';
   import NoteList from './lib/components/NoteList.svelte';
+  import Toolbar from './lib/components/Toolbar.svelte';
 </script>
 
 <!--
@@ -9,8 +10,8 @@
 -->
 <div class="app">
   <header class="toolbar" data-area="toolbar" aria-label="Toolbar">
-    <!-- SLOT: toolbar -->
     <h1>Notes</h1>
+    <Toolbar />
   </header>
   <aside class="sidebar" data-area="sidebar" aria-label="Sidebar">
     <!-- SLOT: sidebar (folder tree and tag filter) -->
@@ -38,6 +39,11 @@
   .toolbar {
     grid-area: toolbar;
     border-bottom: 1px solid #ccc;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
   }
 
   .toolbar h1 {
