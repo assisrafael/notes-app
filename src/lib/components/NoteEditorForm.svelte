@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte';
   import { renderMarkdown } from '../markdown';
   import { update } from '../stores/notes';
+  import TagEditor from './TagEditor.svelte';
 
   /** Milliseconds to wait after the last keystroke before saving. */
   const SAVE_DEBOUNCE_MS = 400;
@@ -10,10 +11,12 @@
     id: string;
     initialTitle: string;
     initialBody: string;
+    /** Current tags of the note; owned by the store, edited through TagEditor. */
+    tags: readonly string[];
   }
 
   // The initial values are read once: this component owns the text while it is mounted.
-  const { id, initialTitle, initialBody }: Props = $props();
+  const { id, initialTitle, initialBody, tags }: Props = $props();
 
   /* svelte-ignore state_referenced_locally */
   let title = $state(initialTitle);
@@ -52,6 +55,7 @@
       bind:value={title}
       oninput={scheduleSave}
     />
+    <TagEditor {id} {tags} />
     <textarea
       class="body"
       aria-label="Body"
