@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { guard } from '../stores/errors';
   import { create, remove, selectedNote } from '../stores/notes';
 
   async function newNote() {
-    await create({ title: 'Untitled' });
+    await guard('Could not create note', create({ title: 'Untitled' }));
   }
 
   async function deleteSelected() {
@@ -10,7 +11,7 @@
     if (!note) return;
     const name = note.title.trim() || 'Untitled';
     if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
-    await remove(note.id);
+    await guard('Could not delete note', remove(note.id));
   }
 </script>
 

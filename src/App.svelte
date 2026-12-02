@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ErrorBanner from './lib/components/ErrorBanner.svelte';
   import BackupControls from './lib/components/BackupControls.svelte';
   import FolderTree from './lib/components/FolderTree.svelte';
   import NoteEditor from './lib/components/NoteEditor.svelte';
@@ -13,6 +14,7 @@
   component in its own file and mounts it here, replacing the placeholder.
 -->
 <div class="app">
+  <div class="banner" data-area="banner"><ErrorBanner /></div>
   <header class="toolbar" data-area="toolbar" aria-label="Toolbar">
     <h1>Notes</h1>
     <Toolbar />
@@ -35,11 +37,16 @@
   .app {
     display: grid;
     grid-template-columns: 15rem 20rem minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
+      'banner banner banner'
       'toolbar toolbar toolbar'
       'sidebar note-list editor';
     min-height: 100vh;
+  }
+
+  .banner {
+    grid-area: banner;
   }
 
   .toolbar {
@@ -85,6 +92,7 @@
     .app {
       grid-template-columns: 13rem minmax(0, 1fr);
       grid-template-areas:
+        'banner banner'
         'toolbar toolbar'
         'sidebar note-list'
         'editor editor';
@@ -100,6 +108,7 @@
     .app {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
+        'banner'
         'toolbar'
         'sidebar'
         'note-list'

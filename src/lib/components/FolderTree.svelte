@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { guard } from '../stores/errors';
   import { SvelteSet } from 'svelte/reactivity';
   import {
     createFolder,
@@ -115,7 +116,7 @@
   };
 
   onMount(() => {
-    void loadFolders();
+    void guard('Could not load folders', loadFolders());
   });
 </script>
 
