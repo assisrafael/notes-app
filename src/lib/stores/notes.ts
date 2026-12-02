@@ -2,6 +2,7 @@ import { derived, get, writable, type Readable } from 'svelte/store';
 import * as repo from '../storage/notes';
 import type { NewNote, NotePatch } from '../storage/notes';
 import type { Note } from '../storage/types';
+import { normalizeTag, normalizeTags, type TagCount } from '../storage/tags';
 import { buildIndex, SearchIndex } from '../search/index';
 
 let index = new SearchIndex();
@@ -9,6 +10,7 @@ let index = new SearchIndex();
 const notesWritable = writable<Note[]>([]);
 const selectedIdWritable = writable<string | null>(null);
 const selectedFolderIdWritable = writable<string | null>(null);
+const selectedTagWritable = writable<string | null>(null);
 
 /** All notes, most recently updated first. */
 export const notes: Readable<Note[]> = { subscribe: notesWritable.subscribe };
@@ -27,10 +29,32 @@ export const selectedFolderId: Readable<string | null> = {
   subscribe: selectedFolderIdWritable.subscribe,
 };
 
-/** Notes shown in the list: all notes, or only those directly in the selected folder. */
+/** Tag the note list is filtered by (normalized), or `null` for no tag filter. */
+export const selectedTag: Readable<string | null> = { subscribe: selectedTagWritable.subscribe };
+
+/** All tags with the number of notes carrying each, most used first, then alphabetical. */
+export const tagCounts: Readable<TagCount[]> = derived(notesWritable, ($notes) => {
+  const counts = new Map<string, number>();
+  for (const note of $notes) {
+    for (const tag of normalizeTags(note.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+});
+
+/**
+ * Notes shown in the list: all notes, or only those directly in the selected folder,
+ * and, if a tag is selected, only those that carry it. Both filters combine (AND).
+ */
 export const visibleNotes: Readable<Note[]> = derived(
-  [notesWritable, selectedFolderIdWritable],
-  ([$notes, $folder]) => ($folder === null ? $notes : $notes.filter((n) => n.folderId === $folder)),
+  [notesWritable, selectedFolderIdWritable, selectedTagWritable],
+  ([$notes, $folder, $tag]) =>
+    $notes.filter(
+      (n) =>
+        ($folder === null || n.folderId === $folder) &&
+        ($tag === null || n.tags.some((t) => normalizeTag(t) === $tag)),
+    ),
 );
 
 const byUpdatedDesc = (a: Note, b: Note) => b.updatedAt - a.updatedAt;
@@ -66,6 +90,12 @@ export const searchResults: Readable<Note[]> = derived([searchQuery, notesWritab
 /** Filters the note list by folder (`null` = all notes). */
 export function selectFolder(id: string | null): void {
   selectedFolderIdWritable.set(id);
+}
+
+/** Filters the note list by tag (`null` clears the filter). Selecting the active tag again clears it. */
+export function selectTag(tag: string | null): void {
+  const normalized = tag === null ? null : normalizeTag(tag);
+  selectedTagWritable.update((current) => (normalized === current ? null : normalized));
 }
 
 /**
@@ -115,5 +145,6 @@ export function reset(): void {
   notesWritable.set([]);
   selectedIdWritable.set(null);
   selectedFolderIdWritable.set(null);
+  selectedTagWritable.set(null);
   searchQuery.set('');
 }

@@ -2,6 +2,7 @@
   import FolderTree from './lib/components/FolderTree.svelte';
   import NoteEditor from './lib/components/NoteEditor.svelte';
   import NoteList from './lib/components/NoteList.svelte';
+  import TagFilter from './lib/components/TagFilter.svelte';
   import Toolbar from './lib/components/Toolbar.svelte';
 </script>
 
@@ -16,7 +17,7 @@
   </header>
   <aside class="sidebar" data-area="sidebar" aria-label="Sidebar">
     <FolderTree />
-    <!-- SLOT: sidebar (tag filter) -->
+    <TagFilter />
   </aside>
   <section class="note-list" data-area="note-list" aria-label="Note list">
     <NoteList />
